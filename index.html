@@ -1,0 +1,1489 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Kharcha - Expense Tracker</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+    />
+    <style>
+      :root {
+        --bg: #fff;
+        --card: #f8f8fb;
+        --row: #fff;
+        --text: #23233a;
+        --muted: #8c8ca1;
+        --line: #ededf3;
+        --purple: #7b2ff7;
+        --orange: #ff6b3d;
+        --hero: #2f2e48;
+        --green: #12a870;
+        --shadow: 0 6px 20px #2323460f;
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        --bg: #141421;
+        --card: #1e1e2f;
+        --row: #26263a;
+        --text: #f0f0fa;
+        --muted: #9b9bb5;
+        --line: #32324a;
+        --hero: #2c2b47;
+        --green: #3ddc9b;
+        --shadow: none;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          15px Poppins,
+          system-ui,
+          sans-serif;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: calc(14px + env(safe-area-inset-top)) 20px 8px;
+        max-width: 560px;
+        margin: auto;
+      }
+      h1 {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0;
+      }
+      h3 {
+        font-size: 17px;
+        font-weight: 600;
+        margin: 22px 0 10px;
+      }
+      main {
+        padding: 6px 20px calc(110px + env(safe-area-inset-bottom));
+        max-width: 560px;
+        margin: auto;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: 0;
+        background: var(--card);
+        color: var(--text);
+        border-radius: 14px;
+        padding: 10px 14px;
+      }
+      .icon {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border-radius: 12px;
+      }
+      #setBtn {
+        background: linear-gradient(135deg, #9b5cff, var(--purple));
+        color: #fff;
+        font-weight: 600;
+      }
+      input,
+      select {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        font: inherit;
+        font-size: 16px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: var(--row);
+        color: var(--text);
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin: 12px 0 4px;
+      }
+      .card {
+        display: block;
+        background: var(--card);
+        border-radius: 20px;
+        padding: 16px;
+        margin-bottom: 14px;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .big {
+        font-size: 32px;
+        font-weight: 700;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+      .hero {
+        background: var(--hero);
+        color: #fff;
+        border-radius: 22px;
+        padding: 20px;
+        margin: 10px 0 14px;
+        box-shadow:
+          0 -8px 0 -1px var(--purple),
+          0 14px 26px #2f2e4840;
+      }
+      .hero .muted {
+        color: #c4c4da;
+      }
+      .tiles {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .tile {
+        border-radius: 20px;
+        padding: 16px;
+        color: #fff;
+        background: linear-gradient(135deg, #9b4dff, #6a1ff0);
+        font-size: 12px;
+      }
+      .tile b {
+        display: block;
+        font-size: 20px;
+        margin-top: 4px;
+      }
+      .tile.o {
+        background: linear-gradient(135deg, #ff8a50, #fb5a35);
+      }
+      .days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+        margin-top: 10px;
+        text-align: center;
+      }
+      .days small {
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .days button {
+        padding: 6px 0;
+        background: none;
+        font-size: 13px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+      }
+      .days i {
+        display: block;
+        width: 4px;
+        height: 4px;
+        border-radius: 4px;
+        margin: 2px auto 0;
+      }
+      .days .has i {
+        background: var(--orange);
+      }
+      .days em {
+        display: block;
+        font-style: normal;
+        font-size: 9px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .days .now {
+        border-color: var(--orange);
+      }
+      .days button.on {
+        background: var(--orange);
+        color: #fff;
+      }
+      .days .on i {
+        background: #fff;
+      }
+      .hero .track {
+        background: #ffffff2b;
+      }
+      .edit {
+        background: #ffffff1f;
+        color: #fff;
+        font-size: 12px;
+        padding: 6px 10px;
+      }
+      .link {
+        background: none;
+        color: var(--muted);
+        font-size: 12px;
+        padding: 4px;
+      }
+      .cols {
+        display: flex;
+        align-items: flex-end;
+        gap: 5px;
+        height: 150px;
+      }
+      .cols button {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        padding: 0;
+        background: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 4px;
+        font-size: 9px;
+        color: var(--muted);
+        border-radius: 0;
+      }
+      .cols i {
+        display: block;
+        width: 100%;
+        min-height: 3px;
+        border-radius: 7px 7px 3px 3px;
+        background: var(--line);
+      }
+      .cols .on {
+        color: var(--purple);
+        font-weight: 600;
+      }
+      .cols .on i {
+        background: linear-gradient(#8b3dff, #6a1ff0);
+      }
+      .stats .cols {
+        gap: 2px;
+      }
+      .stats .cols i {
+        background: linear-gradient(#8b3dff, #6a1ff0);
+      }
+      .entry {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--row);
+        box-shadow: var(--shadow);
+        border-radius: 16px;
+        padding: 12px;
+        margin-bottom: 10px;
+      }
+      .who {
+        width: 36px;
+        height: 36px;
+        flex: none;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .badge {
+        width: 42px;
+        height: 42px;
+        flex: none;
+        border-radius: 12px;
+        background: var(--card);
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+      }
+      .entry .grow {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .entry .amt {
+        color: var(--green);
+        font-weight: 600;
+        text-align: right;
+      }
+      .acts {
+        display: flex;
+        flex-direction: column;
+      }
+      .del {
+        background: none;
+        padding: 4px;
+        font-size: 13px;
+        opacity: 0.6;
+      }
+      .track {
+        height: 10px;
+        background: var(--line);
+        border-radius: 10px;
+        margin: 8px 0 4px;
+        overflow: hidden;
+      }
+      .track i {
+        display: block;
+        height: 100%;
+        border-radius: 10px;
+        background: linear-gradient(90deg, #9b4dff, #6a1ff0);
+      }
+      .pie {
+        display: block;
+        width: 220px;
+        max-width: 100%;
+        margin: 6px auto 14px;
+      }
+      .pie text {
+        fill: #fff;
+        font-size: 11px;
+        font-weight: 600;
+        text-anchor: middle;
+        dominant-baseline: middle;
+      }
+      .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 10px;
+        margin-right: 8px;
+      }
+      .amount {
+        font-size: 36px;
+        font-weight: 700;
+        text-align: center;
+        border: 0;
+        background: none;
+      }
+      .chips {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      .chips button {
+        padding: 10px 2px;
+        font-size: 11px;
+        background: var(--row);
+        box-shadow: var(--shadow);
+        border: 2px solid transparent;
+      }
+      .chips span {
+        display: block;
+        font-size: 22px;
+      }
+      .chips button.on {
+        border-color: var(--purple);
+        background: #7b2ff71f;
+      }
+      .seg {
+        display: flex;
+        gap: 4px;
+        background: var(--card);
+        border-radius: 16px;
+        padding: 4px;
+        margin-bottom: 12px;
+      }
+      .seg button {
+        flex: 1;
+        padding: 7px;
+        font-size: 13px;
+        background: none;
+      }
+      .seg button.on {
+        background: var(--orange);
+        color: #fff;
+      }
+      .primary {
+        width: 100%;
+        margin-top: 16px;
+        padding: 15px;
+        font-weight: 600;
+        color: #fff;
+        background: linear-gradient(135deg, #ff8a50, #fb5a35);
+      }
+      nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        background: var(--bg);
+        border-top: 1px solid var(--line);
+        border-radius: 24px 24px 0 0;
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      }
+      nav button {
+        flex: 1;
+        max-width: 110px;
+        background: none;
+        color: var(--muted);
+        padding: 8px 0;
+      }
+      nav button.active {
+        color: var(--orange);
+      }
+      nav button.fab {
+        flex: 0 0 58px;
+        height: 58px;
+        margin-top: -24px;
+        border-radius: 50%;
+        background: var(--orange);
+        color: #fff;
+        box-shadow: 0 8px 20px #ff6b3d66;
+      }
+      nav svg {
+        display: block;
+        margin: auto;
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #toast {
+        position: fixed;
+        left: 20px;
+        right: 20px;
+        bottom: 100px;
+        background: var(--text);
+        color: var(--bg);
+        padding: 12px;
+        border-radius: 14px;
+        text-align: center;
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <button id="setBtn" class="icon" aria-label="Settings"></button>
+      <h1 id="title"></h1>
+      <button id="themeBtn" class="icon" aria-label="Change theme"></button>
+    </header>
+    <main>
+      <div id="status" class="muted" style="margin-bottom: 8px"></div>
+      <div id="view"></div>
+    </main>
+    <div id="toast" role="status"></div>
+    <nav id="nav"></nav>
+    <script>
+      // OWNER: paste your Apps Script web app URL here before sharing the app.
+      const DEFAULT_API =
+        "https://script.google.com/macros/s/AKfycbwDmYIIla7Rv54cGL-fPY_2Z4Z1RUEphM3HltKZteiM6pbUWr32cu94pW-9njJ7nNQo/exec";
+
+      const CATS = [
+        ["Veggies", "🥦"],
+        ["Milk", "🥛"],
+        ["Grocery", "🛒"],
+        ["Wheat", "🌾"],
+        ["Ghee", "🧈"],
+        ["Cylinder", "🔥"],
+        ["Medicine", "💊"],
+        ["School taxi", "🚌"],
+        ["School Fees", "🎓"],
+        ["Taxi", "🚕"],
+        ["Petrol (Car)", "🚗"],
+        ["Petrol (Scooty)", "🛵"],
+        ["Electricity bill", "💡"],
+        ["Water bill", "🚰"],
+        ["Fiber", "🌐"],
+        ["Recharge", "📱"],
+        ["Repairs", "🔧"],
+        ["Item Purchase", "🛍️"],
+        ["Occasion", "🎉"],
+        ["Pocket Money", "👛"],
+        ["PPF", "🏦"],
+        ["Stationery", "✏️"],
+        ["Other", "➕"],
+      ];
+      const HAS_TEXT = [
+        "Medicine",
+        "Taxi",
+        "Petrol (Car)",
+        "Recharge",
+        "Repairs",
+        "Item Purchase",
+        "Occasion",
+        "Other",
+      ];
+      const NEEDS_TEXT = ["Recharge", "Other"]; // details are compulsory for these
+      const SUPER_ONLY = [
+        "School Fees",
+        "Petrol (Scooty)",
+        "Repairs",
+        "Occasion",
+        "Item Purchase",
+        "Stationery",
+        "Pocket Money",
+        "PPF",
+      ];
+      const HOME_ITEMS = [
+        "Veggies",
+        "Milk",
+        "Grocery",
+        "Wheat",
+        "Ghee",
+        "Cylinder",
+        "Electricity bill",
+        "Water bill",
+        "Fiber",
+      ];
+      const groupOf = (e) =>
+        HOME_ITEMS.includes(e.category) ||
+        (e.category === "Other" && e.opt !== "Personal") ||
+        (["Medicine", "Recharge"].includes(e.category) &&
+          e.opt === "Parents") ||
+        (e.category === "Petrol (Car)" && e.opt === "Home")
+          ? "home"
+          : "personal";
+      const PAY = ["Paid with cash", "Paid by me"];
+      const catName = (c) => (c === "Petrol" ? "Petrol (Car)" : c); // older entries
+      const TABS = [
+        ["overview", "Overview", '<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>'],
+        [
+          "stats",
+          "Statistics",
+          '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+        ],
+        ["add", "New entry", '<path d="M12 5v14M5 12h14"/>'],
+        [
+          "periods",
+          "Month/Year",
+          '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+        ],
+        [
+          "share",
+          "Brother share",
+          '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 20a6 6 0 0 1 12 0M15 20a5 5 0 0 1 6-5"/>',
+        ],
+        [
+          "settings",
+          "Settings",
+          '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+        ],
+      ];
+
+      const $ = (s) => document.querySelector(s);
+      const load = (k, d) => {
+        try {
+          return JSON.parse(localStorage.getItem(k)) ?? d;
+        } catch {
+          return d;
+        }
+      };
+      const save = (k, v) => {
+        try {
+          localStorage.setItem(k, JSON.stringify(v));
+        } catch {
+          toast("Could not save on this phone");
+        }
+      };
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const inr = (n) =>
+        new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: "INR",
+          maximumFractionDigits: 2,
+        }).format(n);
+      const iso = (d) =>
+        `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const today = () => iso(new Date());
+      const monthName = (m) =>
+        new Date(m + "-01T00:00").toLocaleDateString("en-IN", {
+          month: "long",
+          year: "numeric",
+        });
+      const sum = (a) =>
+        Math.round(a.reduce((t, e) => t + Number(e.amount), 0) * 100) / 100;
+      const group = (a, key) =>
+        a.reduce((g, e) => ((g[key(e)] ||= []).push(e), g), {});
+      const icon = (c) => (CATS.find((x) => x[0] === c) || CATS.at(-1))[1];
+
+      let cfg = load("cfg", { name: "", code: "", api: "", theme: "auto" });
+      const api = () => cfg.api || DEFAULT_API;
+      let cache = load("cache", []); // last copy from the sheet (or demo entries)
+      let queue = load("queue", []); // changes not yet sent
+      let tab = "overview",
+        month = today().slice(0, 7),
+        mode = "month",
+        who = "all",
+        note = "",
+        syncing = false;
+      let day = ""; // '' = whole month
+      let budgets = load("budgets", []),
+        editing = null,
+        editBudget = false;
+      let from = month + "-01",
+        to = today(),
+        cat = "Veggies",
+        pay = PAY[0],
+        opt = "",
+        view = "home";
+      const SHARED = ["Repairs", "Item Purchase", "Occasion"]; // brother pays half of these
+      let contribs = load("contribs", []),
+        shared = load("shared", {});
+      let sMonth = today().slice(5, 7),
+        sYear = today().slice(0, 4);
+      const seesShare = () => isSuper() || !!cfg.brother;
+      const applyPay = (list, q) =>
+        q.action === "pay"
+          ? [...list.filter((c) => c.id !== q.item.id), q.item]
+          : q.action === "unpay"
+            ? list.filter((c) => c.id !== q.id)
+            : list;
+
+      function apply(list, q) {
+        if (q.action === "delete") return list.filter((e) => e.id !== q.id);
+        if (!["add", "edit"].includes(q.action)) return list;
+        return [...list.filter((e) => e.id !== q.entry.id), q.entry];
+      }
+      const isSuper = () => !api() || !!cfg.admin;
+      const canChange = (e) => isSuper() || e.user === cfg.name;
+      const allEntries = () =>
+        queue
+          .reduce(apply, cache)
+          .map((e) => ({ ...e, category: catName(e.category) }));
+      const optionsFor = (c) =>
+        ({
+          Medicine: ["Parents", "Children", "Couple"],
+          "Petrol (Car)": ["Personal", "Home"],
+          Recharge: ["Parents", "Couple"],
+          Other: isSuper() ? ["Personal", "Home"] : [],
+        })[c] || [];
+      const optSeg = () =>
+        optionsFor(cat).length
+          ? `<label>For</label><div class="seg" style="margin:0">${optionsFor(
+              cat,
+            )
+              .map(
+                (o) =>
+                  `<button type="button" data-opt="${o}" aria-pressed="${o === opt}" class="${o === opt ? "on" : ""}">${o}</button>`,
+              )
+              .join("")}</div>`
+          : "";
+      function entries() {
+        // super user sees one group at a time; others see home expenses and their own
+        return allEntries()
+          .filter((e) =>
+            isSuper()
+              ? groupOf(e) === view
+              : groupOf(e) === "home" || e.user === cfg.name,
+          )
+          .filter((e) => who === "all" || e.user === cfg.name)
+          .sort(
+            (a, b) =>
+              b.date.localeCompare(a.date) ||
+              String(b.id).localeCompare(String(a.id)),
+          );
+      }
+      // a month uses the latest budget saved for it or before it
+      function budgetFor(m) {
+        const all = [
+          ...budgets,
+          ...queue.filter((q) => q.action === "budget").map((q) => q.budget),
+        ];
+        let best = { month: "", mine: 25000, brother: 10000, rent: 0 };
+        all.forEach((b) => {
+          if (b.month <= m && b.month >= best.month) best = b;
+        });
+        return best;
+      }
+
+      async function call(body) {
+        const r = await fetch(api(), {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ ...body, code: cfg.code }),
+        });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.error);
+        return j;
+      }
+
+      function accept(res) {
+        cache = res.entries;
+        budgets = res.budgets;
+        contribs = res.contributions || [];
+        shared = res.shared || {};
+        cfg.brother = !!res.me.brother;
+        save("contribs", contribs);
+        save("shared", shared);
+        cfg.name = res.me.name;
+        cfg.admin = res.me.superUser;
+        save("cache", cache);
+        save("budgets", budgets);
+        save("cfg", cfg);
+      }
+
+      async function sync() {
+        if (!api() || !cfg.code || syncing) return;
+        syncing = true;
+        try {
+          note = "Syncing…";
+          status();
+          while (queue.length) {
+            const q = queue[0];
+            try {
+              await call(q);
+              cache = apply(cache, q);
+              contribs = applyPay(contribs, q);
+              if (q.action === "budget")
+                budgets = [
+                  ...budgets.filter((b) => b.month !== q.budget.month),
+                  q.budget,
+                ];
+            } catch (e) {
+              if (
+                ![
+                  "Not allowed",
+                  "Bad entry",
+                  "Bad budget",
+                  "Bad contribution",
+                ].includes(e.message)
+              )
+                throw e;
+              toast("A change was rejected: " + e.message);
+            }
+            queue.shift();
+            save("contribs", contribs);
+            save("queue", queue);
+            save("cache", cache);
+            save("budgets", budgets);
+          }
+          accept(await call({ action: "list" }));
+          note = "";
+        } catch (e) {
+          note =
+            e.message === "Wrong access code"
+              ? "Wrong access code. Open ⚙️ to fix it."
+              : "Not synced. Will retry.";
+        }
+        syncing = false;
+        if (!note && queue.length) return sync(); // added while we were busy
+        // do not wipe a half-typed form
+        if (
+          tab === "add" ||
+          tab === "settings" ||
+          editBudget ||
+          $("#payAmount")?.value
+        )
+          status();
+        else render();
+      }
+
+      function change(q) {
+        if (api()) {
+          queue.push(q);
+          save("queue", queue);
+          sync();
+          return;
+        }
+        if (q.action === "budget") {
+          budgets = [
+            ...budgets.filter((b) => b.month !== q.budget.month),
+            q.budget,
+          ];
+          save("budgets", budgets);
+        } else {
+          cache = apply(cache, q);
+          contribs = applyPay(contribs, q);
+          save("cache", cache);
+          save("contribs", contribs);
+        }
+      }
+
+      function status() {
+        $("#status").textContent = !api()
+          ? "Demo mode: entries stay on this phone only."
+          : [note, queue.length ? queue.length + " waiting to upload" : ""]
+              .filter(Boolean)
+              .join(" · ");
+      }
+
+      function toast(t) {
+        const el = $("#toast");
+        el.textContent = t;
+        el.style.display = "block";
+        clearTimeout(toast.t);
+        toast.t = setTimeout(() => (el.style.display = "none"), 2200);
+      }
+
+      function theme() {
+        const dark =
+          cfg.theme === "dark" ||
+          (cfg.theme === "auto" &&
+            matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        $("meta[name=theme-color]").content = dark ? "#141421" : "#ffffff";
+        $("#themeBtn").textContent = { auto: "🌗", light: "☀️", dark: "🌙" }[
+          cfg.theme
+        ];
+      }
+
+      const COLORS = ["#ff6b3d", "#2f9e9a", "#7b2ff7", "#e0407f", "#6c6b8f"];
+      const short = (n) =>
+        n >= 1e5
+          ? "₹" + (n / 1e5).toFixed(1) + "L"
+          : n >= 1000
+            ? "₹" + (n / 1000).toFixed(1) + "k"
+            : "₹" + Math.round(n);
+      const byCat = (list) =>
+        Object.entries(group(list, (e) => e.category))
+          .map(([c, a]) => [c, sum(a)])
+          .sort((a, b) => b[1] - a[1]);
+      const catBars = (list) => {
+        const t = sum(list);
+        return (
+          byCat(list)
+            .map(
+              ([c, v]) =>
+                `<div class="row"><span>${icon(c)} ${esc(c)}</span><b>${inr(v)}</b></div><div class="track" style="margin-bottom:14px"><i style="width:${(v / t) * 100}%"></i></div>`,
+            )
+            .join("") || '<p class="muted">No expenses yet.</p>'
+        );
+      };
+      const initials = (n) =>
+        String(n || "?")
+          .trim()
+          .split(/\s+/)
+          .map((w) => w[0])
+          .join("")
+          .slice(0, 2)
+          .toUpperCase();
+      function userColor(n) {
+        const names = [
+          ...new Set(queue.reduce(apply, cache).map((e) => e.user)),
+        ].sort();
+        return [
+          "#7b2ff7",
+          "#e0407f",
+          "#1f8a88",
+          "#c2571a",
+          "#4a6fd8",
+          "#6c6b8f",
+        ][Math.max(0, names.indexOf(n)) % 6];
+      }
+      const entryList = (list) =>
+        list
+          .map(
+            (e) =>
+              `<div class="entry"><span class="who" style="background:${userColor(e.user)}" title="${esc(e.user)}" aria-label="Entered by ${esc(e.user)}">${esc(initials(e.user))}</span><div class="grow"><b>${icon(e.category)} ${esc(e.note || e.category)}</b><div class="muted">${new Date(e.date + "T00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · ${esc(e.user)}${e.note ? " · " + esc(e.category) : ""}${e.opt ? " · " + esc(e.opt) : ""}${e.paid ? " · " + esc(e.paid) : ""}</div></div><div class="amt">${inr(e.amount)}</div>${canChange(e) ? `<div class="acts"><button class="del" data-edit="${esc(e.id)}" aria-label="Edit">✏️</button><button class="del" data-del="${esc(e.id)}" aria-label="Delete">🗑️</button></div>` : ""}</div>`,
+          )
+          .join("") || '<p class="muted">No expenses here yet.</p>';
+      // pie of the four biggest items, the rest grouped together
+      function pie(list) {
+        const total = sum(list);
+        if (!total)
+          return '<div class="card muted">No expenses in this range.</div>';
+        let rows = byCat(list);
+        if (rows.length > 5)
+          rows = [
+            ...rows.slice(0, 4),
+            ["All the rest", sum(rows.slice(4).map((r) => ({ amount: r[1] })))],
+          ];
+        let a = -Math.PI / 2;
+        const at = (r, t) =>
+          `${(100 + r * Math.cos(t)).toFixed(2)} ${(100 + r * Math.sin(t)).toFixed(2)}`;
+        const parts = rows.map(([c, v], i) => {
+          const f = v / total,
+            b = a + f * 2 * Math.PI,
+            mid = (a + b) / 2;
+          const shape =
+            f > 0.999
+              ? `<circle cx="100" cy="100" r="95" fill="${COLORS[i]}"/>`
+              : `<path fill="${COLORS[i]}" d="M100 100L${at(95, a)}A95 95 0 ${f > 0.5 ? 1 : 0} 1 ${at(95, b)}Z"/>`;
+          const [x, y] = at(f > 0.999 ? 0 : 62, mid).split(" ");
+          a = b;
+          return [
+            shape,
+            f >= 0.07
+              ? `<text x="${x}" y="${y}">${Math.round(f * 100)}%</text>`
+              : "",
+          ];
+        });
+        return (
+          `<svg class="pie" viewBox="0 0 200 200" role="img" aria-label="Share of spending by item">${parts.map((p) => p[0]).join("")}${parts.map((p) => p[1]).join("")}</svg>` +
+          rows
+            .map(
+              ([c, v], i) =>
+                `<div class="entry"><span><i class="dot" style="background:${COLORS[i]}"></i></span><div class="grow">${esc(c)}</div><b>${inr(v)}</b></div>`,
+            )
+            .join("")
+        );
+      }
+      const whoSeg = () =>
+        `<div class="seg"><button data-who="all" class="${who === "all" ? "on" : ""}">Everyone</button><button data-who="me" class="${who === "me" ? "on" : ""}">Only mine</button></div>`;
+
+      function budgetCard() {
+        const b = budgetFor(month),
+          total = b.mine + b.brother + b.rent;
+        if (isSuper() && view === "personal")
+          return `<div class="hero"><div class="muted">Personal expense · ${monthName(month)}</div><div class="big">${inr(sum(allEntries().filter((e) => groupOf(e) === "personal" && e.date.startsWith(month))))}</div></div>`;
+        const spent = sum(
+          allEntries().filter(
+            (e) => groupOf(e) === "home" && e.date.startsWith(month),
+          ),
+        );
+        const left = Math.round((total - spent) * 100) / 100;
+        if (editBudget && isSuper())
+          return `<form class="card" id="budget"><b>Budget from ${monthName(month)}</b>
+    ${[
+      ["mine", "My share"],
+      ["brother", "Brother share"],
+      ["rent", "Room rent"],
+    ]
+      .map(
+        ([k, l]) =>
+          `<label for="${k}">${l} (₹)</label><input id="${k}" type="number" inputmode="decimal" min="0" step="0.01" value="${b[k]}" required>`,
+      )
+      .join("")}
+    <button class="primary">Save budget</button><button type="button" class="link" data-budget="close">Cancel</button></form>`;
+        return `<div class="hero"><div class="row"><span class="muted">${left < 0 ? "Over budget" : "Budget left"} · ${monthName(month)}</span>${isSuper() ? '<button class="edit" data-budget="open">Edit budget</button>' : ""}</div>
+    <div class="big" ${left < 0 ? 'style="color:#ff8a70"' : ""}>${inr(Math.abs(left))}</div>
+    <div class="track"><i style="width:${total ? Math.min(100, (spent / total) * 100) : spent ? 100 : 0}%"></i></div>
+    <div>Home spent ${inr(spent)} of ${inr(total)}</div>
+    <div class="muted">${isSuper() ? "My share" : "Owner"} ${inr(b.mine)} + Brother ${inr(b.brother)} + Room rent ${inr(b.rent)}</div></div>`;
+      }
+
+      const r2 = (n) => Math.round(n * 100) / 100;
+      // one row per month that has data; positive balance = brother still has to pay
+      function ledger() {
+        const all = allEntries(),
+          pays = queue.reduce(applyPay, contribs);
+        const months = [
+          ...new Set([
+            ...all.map((e) => e.date.slice(0, 7)),
+            ...pays.map((c) => c.date.slice(0, 7)),
+            ...Object.keys(shared),
+          ]),
+        ].sort();
+        return months.map((m) => {
+          const list = all.filter((e) => e.date.startsWith(m));
+          const home = sum(list.filter((e) => groupOf(e) === "home"));
+          const parts = SHARED.map((c) =>
+            isSuper()
+              ? sum(list.filter((e) => e.category === c))
+              : shared[m]?.[c] || 0,
+          );
+          const rent = budgetFor(m).rent,
+            net = r2(Math.max(0, home - rent));
+          const share = r2(
+            (net * 2) / 7 + parts.reduce((a, b) => a + b, 0) / 2,
+          );
+          return {
+            m,
+            home,
+            rent: r2(home - net),
+            net,
+            parts,
+            share,
+            paid: sum(pays.filter((c) => c.date.startsWith(m))),
+          };
+        });
+      }
+
+      const views = {
+        share() {
+          const rows = ledger(),
+            period = sMonth === "00" ? sYear : sYear + "-" + sMonth;
+          const inPeriod = rows.filter((r) => r.m.startsWith(period));
+          const total = (f) => r2(inPeriod.reduce((t, r) => t + f(r), 0));
+          const opening = r2(
+            rows
+              .filter((r) => r.m < period && !r.m.startsWith(period))
+              .reduce((t, r) => t + r.share - r.paid, 0),
+          );
+          const share = total((r) => r.share),
+            paid = total((r) => r.paid),
+            closing = r2(opening + share - paid);
+          const word = (n) =>
+            n > 0 ? "to pay" : n < 0 ? "paid in advance" : "settled";
+          const label = sMonth === "00" ? sYear : monthName(period);
+          const years = [
+            ...new Set([
+              today().slice(0, 4),
+              sYear,
+              ...rows.map((r) => r.m.slice(0, 4)),
+            ]),
+          ].sort();
+          const line = (l, v, bold) =>
+            `<div class="row" style="padding:6px 0${bold ? ";font-weight:600;border-top:1px solid var(--line)" : ""}"><span>${l}</span><span>${v}</span></div>`;
+          const pays = queue
+            .reduce(applyPay, contribs)
+            .filter((c) => c.date.startsWith(period))
+            .sort((a, b) => b.date.localeCompare(a.date));
+          return `<div class="card"><div class="row"><div style="flex:1"><label for="sMonth">Month</label><select id="sMonth"><option value="00">Whole year</option>${Array.from(
+            { length: 12 },
+            (_, i) => String(i + 1).padStart(2, "0"),
+          )
+            .map(
+              (m) =>
+                `<option value="${m}" ${m === sMonth ? "selected" : ""}>${monthName("2000-" + m).split(" ")[0]}</option>`,
+            )
+            .join("")}</select></div>
+    <div style="flex:1"><label for="sYear">Year</label><select id="sYear">${years.map((y) => `<option ${y === sYear ? "selected" : ""}>${y}</option>`).join("")}</select></div></div></div>
+    <div class="hero"><div class="muted">Brother's balance · end of ${label}</div><div class="big">${inr(Math.abs(closing))}</div><div>${word(closing)}</div></div>
+    <div class="tiles"><div class="tile">Contribution by brother<b>${inr(paid)}</b></div><div class="tile o">Brother's share<b>${inr(share)}</b></div></div>
+    <div class="card">${line("Total home expense", inr(total((r) => r.home)))}${line("Less: room rent", "− " + inr(total((r) => r.rent)))}${line("2/7 of the rest (" + inr(total((r) => r.net)) + ")", inr(r2((total((r) => r.net) * 2) / 7)))}
+    ${SHARED.map((c, i) => line("Half of " + c, inr(r2(total((r) => r.parts[i]) / 2)))).join("")}
+    ${line("Brother's share", inr(share), true)}${line("Less: contribution", "− " + inr(paid))}${line("Carried from before", (opening < 0 ? "− " : "") + inr(Math.abs(opening)))}
+    ${line("Balance " + word(closing), inr(Math.abs(closing)), true)}</div>
+    ${isSuper() ? `<form class="card" id="payform"><b>Add brother's contribution</b><label for="payAmount">Amount (₹)</label><input id="payAmount" type="number" inputmode="decimal" min="0.01" max="10000000" step="0.01" required><label for="payDate">Date</label><input id="payDate" type="date" value="${today()}" required><label for="payRent">Room rent for the month (₹)</label><input id="payRent" type="number" inputmode="decimal" min="0" step="0.01" value="${budgetFor(today().slice(0, 7)).rent}" required><button class="primary">Save contribution</button></form>` : ""}
+    <h3>Contributions</h3>${pays.map((c) => `<div class="entry"><div class="grow">${new Date(c.date + "T00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}<div class="muted">Room rent ${inr(c.rent || 0)}</div></div><div class="amt">${inr(c.amount)}</div>${isSuper() ? `<button class="del" data-unpay="${esc(c.id)}" aria-label="Delete">🗑️</button>` : ""}</div>`).join("") || '<p class="muted">None recorded.</p>'}`;
+        },
+        overview() {
+          const all = entries(),
+            list = all.filter((e) => e.date.startsWith(month));
+          const [y, m] = month.split("-").map(Number),
+            total = sum(list);
+          const elapsed =
+            month === today().slice(0, 7)
+              ? new Date().getDate()
+              : new Date(y, m, 0).getDate();
+          const last = sum(
+            all.filter((e) =>
+              e.date.startsWith(iso(new Date(y, m - 2, 1)).slice(0, 7)),
+            ),
+          );
+          const days = Array.from(
+            { length: new Date(y, m, 0).getDate() },
+            (_, i) => month + "-" + String(i + 1).padStart(2, "0"),
+          );
+          const used = new Set(list.map((e) => e.date));
+          const months = Array.from(
+            { length: 12 },
+            (_, i) => y + "-" + String(i + 1).padStart(2, "0"),
+          );
+          const vals = months.map((k) =>
+              sum(all.filter((e) => e.date.startsWith(k))),
+            ),
+            max = Math.max(1, ...vals);
+          return (
+            budgetCard() +
+            whoSeg() +
+            `
+    <div class="tiles"><div class="tile">Spent this month<b>${inr(total)}</b></div><div class="tile o">Daily average<b>${inr(total / elapsed)}</b></div></div>
+    <div class="muted" style="margin:-4px 4px 12px">Last month: ${inr(last)}</div>
+    <div class="card"><div class="row"><button class="link" data-shift="-1" aria-label="Previous month">❮</button><b>${monthName(month)}</b><button class="link" data-shift="1" aria-label="Next month">❯</button></div>
+    <div class="days">${["M", "T", "W", "T", "F", "S", "S"].map((w) => `<small>${w}</small>`).join("")}${"<span></span>".repeat((new Date(y, m - 1, 1).getDay() + 6) % 7)}${days.map((d) => `<button data-day="${d}" class="${d === day ? "on" : ""} ${used.has(d) ? "has" : ""} ${d === today() ? "now" : ""}">${+d.slice(8)}${d === day ? `<em>${short(sum(list.filter((e) => e.date === d)))}</em>` : "<i></i>"}</button>`).join("")}</div></div>
+    <div class="row"><h3>${day ? "Expenses on " + new Date(day + "T00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" }) + " · " + inr(sum(list.filter((e) => e.date === day))) : "Latest entries"}</h3>${day ? '<button class="link" data-day="">View all</button>' : ""}</div>
+    ${entryList(day ? list.filter((e) => e.date === day) : list)}
+    <h3>Analytics ${y}</h3><div class="cols">${months.map((k, i) => `<button data-month="${k}" class="${k === month ? "on" : ""}" aria-label="${monthName(k)} ${inr(vals[i])}">${vals[i] ? short(vals[i]) : ""}<i style="height:${(vals[i] / max) * 75}%"></i>${monthName(k).slice(0, 3)}</button>`).join("")}</div>`
+          );
+        },
+        add() {
+          const e = editing;
+          return `<form id="form"><div class="card"><label for="amount" style="text-align:center;margin:0">Amount (₹)</label><input class="amount" id="amount" type="number" inputmode="decimal" min="0.01" max="10000000" step="0.01" placeholder="0" value="${e ? e.amount : ""}" required></div>
+    <div class="chips">${CATS.filter(
+      ([c]) => isSuper() || !SUPER_ONLY.includes(c),
+    )
+      .map(
+        ([c, i]) =>
+          `<button type="button" data-cat="${c}" class="${c === cat ? "on" : ""}"><span>${i}</span>${c}</button>`,
+      )
+      .join("")}</div>
+ <div id="optBox">${optSeg()}</div>
+    <div id="otherBox" ${HAS_TEXT.includes(cat) ? "" : "hidden"}><label for="other">Details</label><input id="other" maxlength="60" placeholder="e.g. which phone or what it was" value="${e ? esc(e.note) : ""}"></div>
+    <label for="date">Date</label><input id="date" type="date" value="${e ? e.date : today()}" required>
+    <div class="seg" style="margin:12px 0 0">${PAY.map((p) => `<button type="button" data-pay="${p}" aria-pressed="${p === pay}" class="${p === pay ? "on" : ""}">${p}</button>`).join("")}</div>
+    <button class="primary">${e ? "Update expense" : "Save expense"}</button></form>`;
+        },
+        stats() {
+          const list = entries().filter((e) => e.date >= from && e.date <= to);
+          const days =
+            from <= to
+              ? Math.round((new Date(to) - new Date(from)) / 864e5) + 1
+              : 0;
+          // daily columns for short ranges, monthly for long ones
+          const perDay = days <= 62,
+            keys = [];
+          for (
+            let d = new Date(from + "T00:00");
+            iso(d) <= to && keys.length < 1000;
+            d.setDate(d.getDate() + 1)
+          ) {
+            const k = iso(d).slice(0, perDay ? 10 : 7);
+            if (keys.at(-1) !== k) keys.push(k);
+          }
+          const g = group(list, (e) => e.date.slice(0, perDay ? 10 : 7));
+          const vals = keys.map((k) => sum(g[k] || [])),
+            max = Math.max(1, ...vals),
+            top = byCat(list)[0];
+          const total = sum(list),
+            share = top ? Math.round((top[1] / total) * 100) : 0;
+          return (
+            whoSeg() +
+            `<div class="card"><div class="row"><div style="flex:1;min-width:0"><label for="from">From</label><input type="date" id="from" value="${from}"></div><div style="flex:1;min-width:0"><label for="to">To</label><input type="date" id="to" value="${to}"></div></div></div>
+    <div class="card">You have spent <b style="color:var(--orange)">${inr(total)}</b><div class="muted">${list.length} entries · average ${inr(days ? total / days : 0)} per day</div>
+    ${top ? `<div class="track"><i style="width:${share}%"></i></div><div class="muted">${esc(top[0])} is the biggest item: ${share}%</div>` : ""}</div>
+    <h3>Analytics</h3>${pie(list)}
+    <h3>${perDay ? "Daily" : "Monthly"} spending</h3><div class="card stats"><div class="cols">${vals.map((v, i) => `<button data-tip="${keys[i]}: ${inr(v)}" aria-label="${keys[i]}: ${inr(v)}"><i style="height:${(v / max) * 100}%"></i></button>`).join("")}</div>
+    <div class="row muted"><span>${keys[0] || ""}</span><span>${keys.at(-1) || ""}</span></div><div class="muted">Tap a bar to see its amount.</div></div>`
+          );
+        },
+        periods() {
+          const all = entries(),
+            g = group(all, (e) => e.date.slice(0, mode === "month" ? 7 : 4));
+          const keys = Object.keys(g).sort().reverse();
+          return (
+            whoSeg() +
+            `<div class="seg"><button data-mode="month" class="${mode === "month" ? "on" : ""}">Monthly</button><button data-mode="year" class="${mode === "year" ? "on" : ""}">Yearly</button></div>` +
+            (keys
+              .map(
+                (k) =>
+                  `<details class="card"><summary class="row"><span>${mode === "month" ? monthName(k) : k} ▾</span><b>${inr(sum(g[k]))}</b></summary><br>${catBars(g[k])}</details>`,
+              )
+              .join("") || '<div class="card muted">No expenses yet.</div>')
+          );
+        },
+        settings() {
+          return `<form class="card" id="settings">
+    ${api() ? `<p class="muted">${cfg.name ? "Signed in as <b>" + esc(cfg.name) + "</b>" + (cfg.admin ? " (super user)" : "") : "Enter your access code once."}</p>` : `<label for="name">Your name</label><input id="name" value="${esc(cfg.name)}" maxlength="30">`}
+    <label for="code">Your personal access code</label><input id="code" type="password" value="${esc(cfg.code)}">
+    <label for="api">Google Sheet web app URL</label><input id="api" type="url" value="${esc(api())}" placeholder="https://script.google.com/macros/s/…/exec">
+    <label for="theme">Theme</label><select id="theme">${["auto", "light", "dark"].map((t) => `<option value="${t}" ${cfg.theme === t ? "selected" : ""}>${t === "auto" ? "Follow phone" : t[0].toUpperCase() + t.slice(1)}</option>`).join("")}</select>
+    <button class="primary">Save settings</button></form>`;
+        },
+      };
+
+      function render() {
+        if (tab === "share" && !seesShare()) tab = "overview";
+        $("#title").textContent =
+          tab === "add" && editing
+            ? "Edit entry"
+            : TABS.find((t) => t[0] === tab)[1];
+        $("#setBtn").textContent = (cfg.name[0] || "👤").toUpperCase();
+        $("#view").innerHTML =
+          (isSuper() && ["overview", "stats", "periods"].includes(tab)
+            ? `<div class="seg">${[
+                ["home", "🏠 Home expense"],
+                ["personal", "👤 Personal"],
+              ]
+                .map(
+                  ([k, l]) =>
+                    `<button data-view="${k}" aria-pressed="${k === view}" class="${k === view ? "on" : ""}">${l}</button>`,
+                )
+                .join("")}</div>`
+            : "") + views[tab]();
+        $("#nav").innerHTML = TABS.filter(
+          (t) => t[0] !== "share" || seesShare(),
+        )
+          .map(
+            ([k, l, p]) =>
+              `<button data-tab="${k}" aria-label="${l}" title="${l}" class="${k === tab ? "active" : ""} ${k === "add" ? "fab" : ""}"><svg viewBox="0 0 24 24">${p}</svg></button>`,
+          )
+          .join("");
+        status();
+      }
+
+      document.addEventListener("click", (ev) => {
+        const b = ev.target.closest("button,[data-tip]");
+        if (!b) return;
+        const d = b.dataset;
+        if (d.tip) return toast(d.tip);
+        if (b.id === "themeBtn") {
+          cfg.theme = { auto: "light", light: "dark", dark: "auto" }[cfg.theme];
+          save("cfg", cfg);
+          theme();
+          return toast("Theme: " + cfg.theme);
+        }
+        if (b.id === "setBtn") {
+          tab = "settings";
+          return render();
+        }
+        if (d.budget) {
+          editBudget = d.budget === "open";
+          return render();
+        }
+        if (d.edit) {
+          editing = entries().find((e) => e.id === d.edit);
+          cat = editing.category;
+          pay = editing.paid || PAY[0];
+          opt = editing.opt || "";
+          tab = "add";
+          return render();
+        }
+        if (d.tab) {
+          if (editing) {
+            pay = PAY[0];
+            opt = "";
+          }
+          editing = null;
+          editBudget = false;
+          tab = d.tab;
+          render();
+          return sync();
+        }
+        if (d.shift || d.month) editBudget = false;
+        if (d.shift) {
+          const [y, m] = month.split("-").map(Number);
+          month = iso(new Date(y, m - 1 + Number(d.shift), 1)).slice(0, 7);
+          day = "";
+          return render();
+        }
+        if (d.month) {
+          month = d.month;
+          day = "";
+          return render();
+        }
+        if (d.day !== undefined) {
+          day = d.day === day ? "" : d.day;
+          return render();
+        }
+        if (d.pay) {
+          pay = d.pay;
+          document.querySelectorAll("[data-pay]").forEach((x) => {
+            x.classList.toggle("on", x === b);
+            x.setAttribute("aria-pressed", x === b);
+          });
+          return;
+        }
+        if (d.view) {
+          view = d.view;
+          day = "";
+          editBudget = false;
+          return render();
+        }
+        if (d.opt) {
+          opt = d.opt;
+          $("#optBox").innerHTML = optSeg();
+          return;
+        }
+        if (d.cat) {
+          cat = d.cat;
+          opt = "";
+          $("#optBox").innerHTML = optSeg();
+          document
+            .querySelectorAll("[data-cat]")
+            .forEach((x) => x.classList.toggle("on", x === b));
+          $("#otherBox").hidden = !HAS_TEXT.includes(cat);
+          return;
+        }
+        if (d.who) {
+          if (d.who === "me" && !cfg.name)
+            return toast("Set your name in ⚙️ first");
+          who = d.who;
+          return render();
+        }
+        if (d.mode) {
+          mode = d.mode;
+          return render();
+        }
+        if (d.unpay && confirm("Delete this contribution?")) {
+          change({ action: "unpay", id: d.unpay });
+          return render();
+        }
+        if (d.del && confirm("Delete this expense?")) {
+          change({ action: "delete", id: d.del });
+          render();
+        }
+      });
+
+      document.addEventListener("change", (ev) => {
+        const { id, value } = ev.target;
+        if (!value) return;
+        if (id === "payDate") {
+          $("#payRent").value = budgetFor(value.slice(0, 7)).rent;
+          return;
+        }
+        if (id === "sMonth") {
+          sMonth = value;
+          render();
+        }
+        if (id === "sYear") {
+          sYear = value;
+          render();
+        }
+        if (id === "from") {
+          from = value;
+          render();
+        }
+        if (id === "to") {
+          to = value;
+          render();
+        }
+      });
+
+      document.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const v = (id) => ($("#" + id)?.value ?? "").trim();
+        const form = ev.target.id;
+        if (form === "settings") {
+          const next = v("api") === DEFAULT_API ? "" : v("api");
+          if ((next || DEFAULT_API) !== api()) {
+            // never send changes queued for one sheet to a different one
+            if (
+              queue.length &&
+              !confirm("Entries not yet uploaded will be discarded. Continue?")
+            )
+              return;
+            queue = [];
+            cache = [];
+            budgets = [];
+            contribs = [];
+            shared = {};
+            save("contribs", contribs);
+            save("shared", shared);
+            save("queue", queue);
+            save("cache", cache);
+            save("budgets", budgets);
+          }
+          const code = v("code");
+          cfg = {
+            ...cfg,
+            api: next,
+            theme: v("theme"),
+            name: $("#name") ? v("name") : cfg.name,
+          };
+          save("cfg", cfg);
+          theme();
+          if (api()) {
+            if (!code) return toast("Enter your access code");
+            const old = cfg.code;
+            cfg.code = code;
+            try {
+              accept(await call({ action: "list" }));
+            } catch (e) {
+              cfg.code = old;
+              return toast(
+                e.message === "Wrong access code"
+                  ? e.message
+                  : "Could not sign in. Check internet and link.",
+              );
+            }
+          }
+          cfg.code = code;
+          save("cfg", cfg);
+          tab = "overview";
+          render();
+          toast("Saved");
+          return sync();
+        }
+        if (form === "budget") {
+          const n = (id) => Math.round(Number(v(id)) * 100) / 100;
+          change({
+            action: "budget",
+            budget: {
+              month,
+              mine: n("mine"),
+              brother: n("brother"),
+              rent: n("rent"),
+            },
+          });
+          editBudget = false;
+          render();
+          return toast("Budget saved");
+        }
+        if (form === "payform") {
+          const amount = r2(Number(v("payAmount"))),
+            date = v("payDate");
+          const rent = r2(Number(v("payRent"))),
+            m = date.slice(0, 7);
+          if (!(amount > 0) || !date || !(rent >= 0) || v("payRent") === "")
+            return toast("Enter amount, date and room rent");
+          // the same figure drives the budget and the brother's share
+          if (rent !== budgetFor(m).rent)
+            change({
+              action: "budget",
+              budget: { ...budgetFor(m), month: m, rent },
+            });
+          change({
+            action: "pay",
+            item: {
+              id:
+                Date.now().toString(36) +
+                Math.random().toString(36).slice(2, 8),
+              date,
+              amount,
+              rent,
+            },
+          });
+          sYear = date.slice(0, 4);
+          sMonth = date.slice(5, 7);
+          $("#payAmount").value = "";
+          render();
+          return toast("Saved " + inr(amount));
+        }
+        if (!cfg.name) {
+          toast("Sign in first");
+          tab = "settings";
+          return render();
+        }
+        const amount = Math.round(Number(v("amount")) * 100) / 100;
+        if (!isSuper() && SUPER_ONLY.includes(cat))
+          return toast("Choose an item");
+        const extra = HAS_TEXT.includes(cat) ? v("other") : "";
+        if (!(amount > 0)) return toast("Enter an amount");
+        if (NEEDS_TEXT.includes(cat) && !extra)
+          return toast("Enter the details");
+        if (optionsFor(cat).length && !optionsFor(cat).includes(opt))
+          return toast("Choose who it is for");
+        const chosen = optionsFor(cat).length
+          ? opt
+          : cat === "Other"
+            ? "Home"
+            : "";
+        const entry = {
+          id: editing
+            ? editing.id
+            : Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+          date: v("date"),
+          category: cat,
+          note: extra,
+          opt: chosen,
+          paid: pay,
+          amount,
+          user: editing ? editing.user : cfg.name,
+        };
+        change({ action: editing ? "edit" : "add", entry });
+        if (editing) {
+          editing = null;
+          tab = "overview";
+        }
+        if (isSuper()) view = groupOf(entry);
+        pay = PAY[0];
+        opt = "";
+        render();
+        toast(
+          "Saved " +
+            inr(amount) +
+            " · " +
+            (groupOf(entry) === "home" ? "Home" : "Personal"),
+        );
+      });
+
+      matchMedia("(prefers-color-scheme: dark)").addEventListener(
+        "change",
+        theme,
+      );
+      addEventListener("online", sync);
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
+        navigator.serviceWorker.register("sw.js");
+      theme();
+      render();
+      sync();
+    </script>
+  </body>
+</html>
